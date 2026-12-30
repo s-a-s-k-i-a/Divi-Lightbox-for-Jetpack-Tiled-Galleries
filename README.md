@@ -10,7 +10,7 @@
 
 **Requires at least:** 4.6
 
-**Tested up to:** 7.1.5
+**Tested up to:** 7.2
 
 **Requires PHP:** 7.0
 
@@ -28,7 +28,7 @@ Open a tiled gallery in Divi's lightbox and browse its images with the arrow key
 
 ## Installation
 
-1. Activate Divi. The page needs Divi's Magnific Popup script and styles.
+1. Activate Divi or a child theme of Divi. The page needs Divi's Magnific Popup script and styles.
 2. In Plugins > Add New Plugin, upload the ZIP and activate the plugin. For an update, replace the existing version. Keep the folder `slitweb-divi-lightbox-for-jetpack`.
 3. For tiled galleries, enable Jetpack's Tiled Galleries module. Use a classic gallery shortcode with `type="rectangular"` and `link="file"`. Follow Jetpack's image service requirements on connected sites.
 4. For a single image, use Add Media and link the image to its media file.
@@ -37,7 +37,7 @@ Open a tiled gallery in Divi's lightbox and browse its images with the arrow key
 
 ### Why does a click open the file directly?
 
-Check that Divi loads Magnific Popup on this page. Without Divi or its popup script the links retain their normal behavior. Without Jetpack, standard WordPress gallery links also keep their normal behavior. A separately linked image can still use Divi's lightbox.
+Check that Divi loads Magnific Popup on this page. On Divi 5 pages that skip the legacy builder, the parent theme folder must be named `Divi`. Your child theme can have a different folder name. Without Divi or its popup script the links retain their normal behavior. Without Jetpack, standard WordPress gallery links also keep their normal behavior. A separately linked image can still use Divi's lightbox.
 
 ### Can I use two galleries on one page?
 
@@ -45,7 +45,7 @@ Yes. Each tiled gallery has its own navigation. A separate linked image opens on
 
 ### Which setup was checked?
 
-Local tests used WordPress 7.1.5, PHP 8.4.29, Divi 4.26.0 and Jetpack 16.5.3 with classic tiled galleries in offline mode. They did not cover Divi 5, Jetpack Carousel, block galleries or connected image services.
+Local tests used WordPress 7.2, PHP 8.4.29 and Jetpack 16.5.3 in offline mode with classic tiled galleries. We checked Divi 5.21.0 as a parent theme and with a child theme. Jetpack 16.5.3 requires WordPress 7.0 or later and PHP 7.4 or later. These tests did not cover Jetpack Carousel, block galleries or connected image services.
 
 For help, visit the [support forum](https://wordpress.org/support/plugin/slitweb-divi-lightbox-for-jetpack/).
 
@@ -53,6 +53,7 @@ For help, visit the [support forum](https://wordpress.org/support/plugin/slitweb
 
 ### 1.1.3
 
+* Open linked images and tiled galleries on Divi 5 pages that skip the legacy builder, including sites using a child theme.
 * Keep each Jetpack tiled gallery separate, even when a page contains several rows, galleries and a linked image.
 * Preserve keyboard focus when tabbing in either direction and return focus to the opening link on close.
 * Handle horizontal swipes consistently after reopening a gallery, with or without jQuery Mobile.

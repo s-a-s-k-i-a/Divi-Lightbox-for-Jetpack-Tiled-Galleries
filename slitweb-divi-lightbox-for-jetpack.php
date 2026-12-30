@@ -34,7 +34,7 @@ if ( ! function_exists( 'divi_jetpack_lightbox_js' ) ) {
 	 * Output of plugin JS after the footer scripts.
 	 */
 	function divi_jetpack_lightbox_js() {
-		if ( ! class_exists( 'ET_Builder_Module' ) ) {
+		if ( ! class_exists( 'ET_Builder_Module' ) && 'Divi' !== get_template() ) {
 			return;
 		}
 		?>
