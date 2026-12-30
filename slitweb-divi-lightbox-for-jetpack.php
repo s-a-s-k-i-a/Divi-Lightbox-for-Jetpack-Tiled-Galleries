@@ -1,21 +1,22 @@
 <?php
 /**
- * Divi Lightbox for Jetpack Tileed galleries
+ * Divi Lightbox for Jetpack Tiled galleries
  *
  * @package SDLJ
- * @copyright Copyright (C) 2018-2019, Saskia Lund, lund | WordPress studio
+ * @copyright Copyright (C) 2018-2023, Saskia Teichmann, WordPress studio
  * @license   http://www.gnu.org/licenses/gpl-2.0.html GNU General Public License, version 2 or higher
  *
  * @wordpress-plugin
  * Plugin Name: Divi Lightbox for Jetpack Tiled galleries
- * Plugin URI: https://github.com/s-a-s-k-i-a/Divi-Lightbox-for-Jetpack-Tiled-Galleries/
- * Description: Adds Divi's native lightbox effect to Jetpack Tiled galleries and all images placed via "Add media". Divi is a Premium Theme created by ElegantThemes. This plugin requires an activated Divi theme or Divi child theme.
- * Version: 1.0.9
- * Author: Saskia Lund
+ * Plugin URI: https://lightbox-test.saskialund.de/
+ * Description: Adds Divi's native lightbox effect to Jetpack Tiled galleries and images placed via "Add media". Requires an activated Divi theme.
+ * Version: 1.1.3
+ * Author: Saskia Teichmann
  * Author URI: https://www.saskialund.de/
  * License: GPLv2 or later
  * Text Domain: slitweb-divi-jetpack-lightbox
  * Domain Path: /languages/
+ * Contributors: Jyria
  */
 
 // Prevent direct access to the plugin.
@@ -27,71 +28,135 @@ if ( ! defined( 'SDLJ_FILE' ) ) {
 	define( 'SDLJ_FILE', __FILE__ );
 }
 
-add_action( 'wp_footer', 'divi_jetpack_lightbox_js' );
+add_action( 'wp_footer', 'divi_jetpack_lightbox_js', 30 );
 if ( ! function_exists( 'divi_jetpack_lightbox_js' ) ) {
 	/**
-	 * Output of plugin JS
+	 * Output of plugin JS after the footer scripts.
 	 */
 	function divi_jetpack_lightbox_js() {
-		if ( class_exists( 'ET_Builder_Module' ) && ! class_exists( 'Jetpack' ) ) : ?>
-			<script type="text/javascript">(function($) {
-				$(document).ready(function() {
-					$(".entry-content a").children("img").parent("a").filter(function(){
-						return $(this).parent().is(":not(.et_pb_gallery_image)");}).addClass(function() {
-						return $(this).attr("href").split("?", 1)[0].match(/\.(jpeg|jpg|gif|png)$/) != null ? "et_pb_lightbox_image" : "";
-					});
-				});
-			})(jQuery);
-			</script>
-			<?php
-			elseif ( class_exists( 'ET_Builder_Module' ) && class_exists( 'Jetpack' ) ) :
-				?>
-			<script type="text/javascript">(function($){$(document).ready(function(){
-			$(".entry-content a").children("img").parent("a").filter(function(){
-				return $(this).parent().is(":not(.tiled-gallery-item,.et_pb_gallery_image)");}).addClass(function() {
-				return $(this).attr("href").split("?", 1)[0].match(/\.(jpeg|jpg|gif|png)$/) != null ? "et_pb_lightbox_image" : "";
-			});
-
-			if ($('.tiled-gallery').length !=0){
-				var numBilder = $('.tiled-gallery .gallery-row .gallery-group .tiled-gallery-item').length;
-				$('.tiled-gallery').addClass("et_post_gallery et_pb_gallery_items").attr("data-per_page", numBilder).wrap('<div class="et_pb_gallery"></div>');
-				$('.gallery-group.images-1').addClass("et_pb_gallery_item");
-					if ( $('.tiled-gallery').length ) {
-						// swipe support in magnific popup only if gallery exists
-						var magnificPopup = $.magnificPopup.instance;
-						$( 'body' ).on( 'swiperight', '.mfp-container', function() {
-							magnificPopup.prev();
-						} );
-						$( 'body' ).on( 'swipeleft', '.mfp-container', function() {
-							magnificPopup.next();
-						} );
-						$('.tiled-gallery .gallery-row .gallery-group').magnificPopup( {
-							delegate: '.tiled-gallery-item a',
-							type: 'image',
-							removalDelay: 500,
-							gallery: {
-								enabled: true,
-								navigateByImgClick: true
-							},
-							mainClass: 'mfp-fade',
-							zoom: {
-								enabled: ! et_pb_custom.is_builder_plugin_used,
-								duration: 500,
-								opener: function(element) {
-									return element.find('img');
-								}
-							},
-							image: {
-								titleSrc: function(item) {
-								return '<div class="mfp-title">' + item.el.find('img').attr('alt') + '</div>';
-								}
-							}
-						});
-					}	
+		if ( ! class_exists( 'ET_Builder_Module' ) ) {
+			return;
+		}
+		?>
+		<script type="text/javascript">
+		(function( $ ) {
+			if ( ! $ ) {
+				return;
 			}
-			});})(jQuery)
+			$( function() {
+				if ( ! $.magnificPopup || ! $.magnificPopup.instance || typeof $.fn.magnificPopup !== 'function' ) {
+					return;
+				}
+
+				// Magnific fokussiert zunächst den Container. An beiden Rändern im Dialog bleiben.
+				function cycleFocus( event ) {
+					if ( event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey ) {
+						return;
+					}
+					var controls = $( this ).find( 'button:enabled, a[href], [tabindex]' ).filter( ':visible' ).filter( function() {
+						return this.tabIndex >= 0;
+					} );
+					var first = controls[0];
+					var last = controls[ controls.length - 1 ];
+					if ( ! first ) {
+						event.preventDefault();
+						this.focus();
+					} else if ( event.target === this || event.target === ( event.shiftKey ? first : last ) ) {
+						event.preventDefault();
+						( event.shiftKey ? last : first ).focus();
+					}
+				}
+
+				var options = {
+					type: 'image',
+					removalDelay: 500,
+					mainClass: 'mfp-fade',
+					autoFocusLast: true,
+					callbacks: {
+						open: function() {
+							this.wrap.on( 'keydown.sdlj', cycleFocus );
+							if ( this.st.gallery && this.st.gallery.enabled && this.items.length > 1 ) {
+								bindSwipe( this );
+							}
+						},
+						close: function() {
+							this.wrap.off( '.sdlj' );
+						}
+					},
+					zoom: {
+						enabled: ! ( window.et_pb_custom && window.et_pb_custom.is_builder_plugin_used ),
+						duration: 500,
+						opener: function( element ) {
+							return element.find( 'img' );
+						}
+					}
+				};
+
+				// Einzelbilder separat binden. Galerien und Divis eigene Module behalten ihre Links.
+				$( '.entry-content a[href]' ).each( function() {
+					var link = $( this );
+					if ( ! link.children( 'img' ).length || ! /\.(jpe?g|gif|png)(?:[?#]|$)/i.test( this.href ) ) {
+						return;
+					}
+					if ( link.closest( '.gallery, .gallery-item, .wp-block-gallery, .tiled-gallery, .et_post_gallery, .et_pb_gallery, .et_pb_image, .et_pb_gallery_image, .et_pb_lightbox_image' ).length ) {
+						return;
+					}
+					link.magnificPopup( $.extend( true, {}, options ) );
+				} );
+
+				// Einheitlicher Touch-Pfad auch bei geladenem jQuery Mobile.
+				function bindSwipe( popup ) {
+					var start;
+					popup.wrap.on( 'touchstart.sdlj', function( event ) {
+						// Keine zweite Erkennung in Divis delegierten Gesten am Body starten.
+						event.stopPropagation();
+						var touches = event.originalEvent.touches;
+						start = touches.length === 1 ? touches[0] : null;
+					} ).on( 'touchcancel.sdlj', function() {
+						start = null;
+					} ).on( 'touchend.sdlj', function( event ) {
+						var from = start;
+						var to = event.originalEvent.changedTouches[0];
+						start = null;
+						if ( ! from || ! to || from.identifier !== to.identifier ) {
+							return;
+						}
+						var dx = to.clientX - from.clientX;
+						var dy = to.clientY - from.clientY;
+						if ( Math.abs( dx ) < 50 || Math.abs( dx ) < 2 * Math.abs( dy ) ) {
+							return;
+						}
+						if ( dx < 0 ) {
+							popup.next();
+						} else {
+							popup.prev();
+						}
+					} );
+				}
+
+				<?php if ( class_exists( 'Jetpack' ) ) : ?>
+				$( '.tiled-gallery' ).each( function() {
+					var gallery = $( this );
+					var selector = '.tiled-gallery-item a[href]';
+					var count = gallery.find( selector ).length;
+					if ( ! count ) {
+						return;
+					}
+					// et_post_gallery würde Divis abweichenden Klickselektor aktivieren.
+					gallery.attr( 'data-per_page', count ).magnificPopup( $.extend( true, {}, options, {
+						delegate: selector,
+						gallery: { enabled: true, navigateByImgClick: true },
+						image: {
+							titleSrc: function( item ) {
+								return $( '<span>' ).text( item.el.find( 'img' ).attr( 'alt' ) || '' ).html();
+							}
+						}
+					} ) );
+				} );
+				<?php endif; ?>
+			} );
+		})( window.jQuery );
 		</script>
-				<?php
-		endif;
+		<?php
 	}
 }
