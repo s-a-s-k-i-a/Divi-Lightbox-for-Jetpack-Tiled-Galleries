@@ -11,6 +11,8 @@
  * Plugin URI: https://lightbox-test.saskialund.de/
  * Description: Adds Divi's native lightbox effect to Jetpack Tiled galleries and images placed via "Add media". Requires an activated Divi theme.
  * Version: 1.1.3
+ * Requires at least: 4.6
+ * Requires PHP: 7.0
  * Author: Saskia Teichmann
  * Author URI: https://www.saskialund.de/
  * License: GPLv2 or later

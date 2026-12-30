@@ -43,9 +43,17 @@ Check that Divi loads Magnific Popup on this page. On Divi 5 pages that skip the
 
 Yes. Each tiled gallery has its own navigation. A separate linked image opens on its own. Avoid running two lightboxes on the same links. Surbma Divi Lightbox is a known conflict.
 
-### Which setup was checked?
+### Which versions do I need?
 
-Local tests used WordPress 7.2, PHP 8.4.29 and Jetpack 16.5.3 in offline mode with classic tiled galleries. We checked Divi 5.21.0 as a parent theme and with a child theme. Jetpack 16.5.3 requires WordPress 7.0 or later and PHP 7.4 or later. These tests did not cover Jetpack Carousel, block galleries or connected image services.
+The plugin requires WordPress 4.6 or later and PHP 7.0 or later. Your theme and plugins may require newer versions. For example, Divi 5.21.0 with Jetpack 16.5.3 requires at least WordPress 7.0 and PHP 7.4. Use supported versions of WordPress and PHP on a live site.
+
+### Which setups were checked?
+
+We tested classic tiled galleries with Jetpack in offline mode. Divi 5.21.0 and Jetpack 16.5.3 were checked on WordPress 7.0 with PHP 7.4.33 and WordPress 7.2 with PHP 8.4.29. The WordPress 7.2 tests also covered a Divi child theme.
+
+For existing sites, we checked WordPress 4.6 and PHP 7.0.33 with Divi 4.9.10 and Jetpack 4.3.2. On a fresh WordPress 4.6 site, Divi 4.9.10 hit an error during theme setup before the plugin was installed. The plugin tests passed after the theme initialized on the next request.
+
+Divi 4.19.1 calls a WordPress function introduced in 5.0 and did not render the test page on WordPress 4.6 or 4.7. It passed on WordPress 5.0 with PHP 7.0.33 and Jetpack 6.8.1. These tests did not cover Jetpack Carousel, block galleries or connected image services.
 
 For help, visit the [support forum](https://wordpress.org/support/plugin/slitweb-divi-lightbox-for-jetpack/).
 
@@ -53,6 +61,7 @@ For help, visit the [support forum](https://wordpress.org/support/plugin/slitweb
 
 ### 1.1.3
 
+* Declare the existing WordPress 4.6 and PHP 7.0 requirements in the plugin header.
 * Open linked images and tiled galleries on Divi 5 pages that skip the legacy builder, including sites using a child theme.
 * Keep each Jetpack tiled gallery separate, even when a page contains several rows, galleries and a linked image.
 * Preserve keyboard focus when tabbing in either direction and return focus to the opening link on close.
